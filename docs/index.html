@@ -1,0 +1,99 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Midnight Building - commented disassembly</title>
+<style>
+:root{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;--linea:#23262e;
+  --rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+@media (prefers-color-scheme:light){:root{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;
+  --panel:#f7f6f2;--linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}}
+:root[data-theme="dark"]{--tinta:#cfd0d4;--suave:#83868f;--fondo:#000;--panel:#0c0e13;
+  --linea:#23262e;--rojo:#ff897d;--cyan:#65dbef;--verde:#3eb849;--oro:#ded087}
+:root[data-theme="light"]{--tinta:#191a1e;--suave:#5a5d66;--fondo:#e9e7e1;--panel:#f7f6f2;
+  --linea:#d0cdc5;--rojo:#b23f34;--cyan:#1c6b7c;--verde:#2b7734;--oro:#8a7420}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);padding:0 1.25rem 6rem;
+  font:15px/1.7 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.w{max-width:1120px;margin:0 auto}
+.n{max-width:68ch}
+h1,h2,h3,h4{font-weight:400;text-wrap:balance}
+a{color:var(--cyan)}
+img{image-rendering:pixelated;max-width:100%;height:auto;display:block}
+header.top{display:flex;flex-direction:column;align-items:center;gap:1.5rem;
+  padding:4rem 0 2rem;text-align:center}
+header.top img{width:min(100%,642px)}
+.claim{max-width:60ch;color:var(--suave);font-size:1.05rem}
+.claim b{color:var(--tinta);font-weight:400}
+.ficha{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.5rem;width:100%;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);
+  border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:.85rem 0}
+.ficha b{color:var(--rojo);font-weight:400}
+nav{display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:center;padding:1.25rem 0;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+nav a{color:var(--suave);text-decoration:none;border-bottom:1px solid transparent}
+nav a:hover,nav a:focus{color:var(--tinta);border-bottom-color:var(--rojo)}
+nav.docs{border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);
+  margin-bottom:1rem}
+section{margin-top:4.5rem;scroll-margin-top:1rem}
+section>h2{font-size:1rem;letter-spacing:.1em;text-transform:uppercase;
+  border-left:3px solid var(--rojo);padding-left:.9rem;margin:0 0 1.5rem}
+.cifras{display:grid;gap:1px;background:var(--linea);border:1px solid var(--linea);
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.cifra{background:var(--panel);padding:1.1rem}
+.cifra b{display:block;font-size:1.7rem;color:var(--oro);font-weight:400;
+  font-variant-numeric:tabular-nums;line-height:1.2}
+.cifra span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--suave)}
+.hall{border-top:1px solid var(--linea);padding-top:1.75rem;margin-top:2.5rem}
+.hall:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.hall h3{margin:0 0 .75rem;font-size:1.15rem;color:var(--rojo)}
+.hall h4{color:var(--oro);margin:1.5rem 0 .5rem;font-size:.95rem}
+.hall p{margin:0 0 1rem}
+pre.asm{background:var(--panel);border-left:2px solid var(--verde);margin:1.25rem 0;
+  padding:1rem 1.1rem;overflow-x:auto;font-size:13px;line-height:1.6;color:var(--tinta)}
+.par{display:grid;gap:1.25rem;grid-template-columns:1fr}
+@media(min-width:820px){.par{grid-template-columns:1fr 1fr}}
+.par figure{margin:0}
+table{border-collapse:collapse;width:100%;margin:1.25rem 0;font-size:13px;display:block;
+  overflow-x:auto}
+th,td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--linea)}
+th{color:var(--suave);font-weight:400;font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+td.num{font-variant-numeric:tabular-nums;color:var(--oro)}
+.nivel{margin-top:2rem}
+.nivel h3{margin:0 0 .9rem;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}
+.nivel em{color:var(--cyan);font-style:normal}
+.sep{color:var(--suave);margin:0 .6rem}
+.rejilla{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.rejilla figure{margin:0;background:var(--panel);box-shadow:0 0 0 1px var(--linea)}
+.rejilla figcaption{display:flex;justify-content:space-between;padding:.45rem .65rem;
+  font-size:11px;color:var(--suave);border-top:1px solid var(--linea)}
+.dir{font-variant-numeric:tabular-nums;color:var(--verde)}
+footer{margin-top:5rem;padding-top:1.5rem;border-top:1px solid var(--linea);
+  color:var(--suave);font-size:12px}
+
+/* Aviso de trabajo en curso: tiene que verse antes que las cifras, porque un
+   100% mal leido hace mas dano que no ponerlo. */
+.aviso{background:#3a2a10;border-left:3px solid var(--oro);margin:1.5rem auto;
+  padding:1rem 1.2rem;max-width:900px;border-radius:4px}
+.aviso p{margin:0;color:var(--tinta);font-size:15px;line-height:1.65}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1.5rem;margin:1.5rem 0}
+.galeria figure{margin:0}
+.galeria img{width:100%;height:auto;image-rendering:pixelated;
+  border:1px solid var(--linea);border-radius:3px}
+.galeria figcaption{color:var(--suave);font-size:13px;margin-top:.5rem}
+td audio{min-width:270px}
+audio{display:block;width:100%;max-width:640px;margin:.75rem 0 1.5rem}
+</style>
+<header class="top">
+  <img src="data:image/png;base64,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" alt="Midnight Building">
+  <p class="claim">A building in the dark, five keys, a safe and three guards. Here are <b>all eight floors with the lights on</b>, how each guard thinks, and a way to <b>walk twice as fast</b>.</p>
+  <p class="ficha"><b>ASCII, 1984</b> - made by <b>Waylimit</b> - <b>16 KB</b> - <b>MSX</b> - Dump <b>5460aa3b...</b></p>
+</header>
+<p class="ficha" style="border:1px solid var(--oro);padding:.8em 1em;margin:1.5em 0">
+<b>There are no screenshots from another emulator here.</b> Every picture comes from <b>reading the ROM</b> or <b>running it</b> on an emulator of ours.</p>
+<nav><a href="THE-GAME.html">The game</a><a href="THE-FLOORS.html">The floors</a><a href="THE-SOUND.html">The sound</a><span style="opacity:.35">|</span><a href="SECRETS.html">Secrets</a><span style="opacity:.35">|</span><a href="UNDER-THE-HOOD.html">Under the hood</a><a href="es/" style="margin-left:auto;color:var(--oro)">En castellano</a></nav>
+<section id="numbers">
+  <h2>The cartridge in numbers</h2>
+  <div class="cifras"><div class="cifra"><b>100%</b><span>of the binary explained</span></div><div class="cifra"><b>302</b><span>routines and labels</span></div><div class="cifra"><b>43.1%</b><span>of the listing commented</span></div><div class="cifra"><b>5,886</b><span>bytes of code</span></div><div class="cifra"><b>10,498</b><span>bytes of data</span></div><div class="cifra"><b>0</b><span>bytes unidentified</span></div></div>
+</section>
+<section id="pages"><h2>What is inside</h2><div class="hall"><h3>The game</h3><ul><li><a href="THE-GAME.html">The game</a>: the light, the keys and the guards.</li><li><a href="THE-FLOORS.html">The floors</a>: all eight, with the way through.</li><li><a href="THE-SOUND.html">The sound</a>: three tunes and three effects, in MP3.</li></ul></div><div class="hall"><h3>Curiosities</h3><ul><li><a href="SECRETS.html">Secrets</a>: twice as fast, and how the guards think.</li></ul></div><div class="hall"><h3>Under the hood</h3><ul><li><a href="UNDER-THE-HOOD.html">Under the hood</a>: how it is made.</li></ul></div></section>
+<footer><p>This is documentation and preservation work: the code and artwork still belong to their authors and to ASCII, and the cartridge image is not distributed.</p></footer>

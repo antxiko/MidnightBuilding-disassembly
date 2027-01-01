@@ -1,0 +1,1441 @@
+# Notas de Midnight Building. L nombre, C comentario, B cabecera, D datos, F anchura
+D 0x8000 0x8010 cabecera "AB" y la direccion de INIT, 0x8010
+D 0x86D3 0x86DA letrero_GO_DOOR "GO DOOR", en el sitio de las llaves
+D 0x875A 0x8763 letrero_GAME_OVER
+D 0x8DF4 0x8DFC registros_del_video Los ocho, para SCREEN 2
+D 0x8EA1 0x8EAC resto_suelto_1 Borra parte de la pantalla. No se llega nunca
+D 0x8EBC 0x8EC8 resto_suelto_2 Borra los renglones de abajo. No se llega nunca
+D 0x8EEF 0x8EF4 letrero_SCORE
+D 0x8EF4 0x8F1E letreros_del_marcador "FLOOR", "MEN", "THING" y "SELECT KEYBOARD OR JOYSTICK", que no sale nunca
+D 0x92EC 0x9383 letreros_de_la_portada Los creditos y los puntos
+D 0x9539 0x9667 motor_de_sonido_repetido Un trozo del motor de musica, otra vez, que no llama nadie
+D 0x9931 0x9951 resto_suelto_3 Dos rutinas del motor que no llama nadie
+D 0x9951 0x9969 tonos Doce notas; las octavas, dividiendo por dos
+D 0x9969 0x9974 ruido_de_la_llave
+D 0x9974 0x9986 musica_de_caer_en_manos_de_un_guardia
+D 0x9986 0x998E ruido_de_la_puerta
+D 0x998E 0x99DE musica_del_juego_B
+D 0x99DE 0x9A58 musica_del_juego_C
+D 0x9A58 0x9A5E musica_de_la_portada_A
+D 0x9A5E 0x9A64 musica_de_la_portada_B
+D 0x9A64 0x9A6A musica_de_la_portada_C
+D 0x9A6A 0x9A76 musica_de_planta_nueva Tres voces, de cuatro bytes: llaman a los trozos de detras
+D 0x9A76 0x9B13 trozos_de_musica Tres, uno por voz
+D 0x9B13 0xA163 dibujos_de_los_caracteres Paredes, llaves, la caja, la puerta, las letras y el rotulo
+D 0xA163 0xA1E3 colores_de_los_caracteres Los dieciseis primeros
+D 0xA1E3 0xA22B dibujos_de_los_sprites De 8 x 8: el ladron, los guardias y el disparo
+D 0xA22B 0xA303 colores_de_las_cosas Llaves, caja y puerta
+D 0xA303 0xB513 plantas Las ocho: 30 por 19 caracteres y donde empieza cada uno
+D 0xB513 0xC000 relleno Lo que trae la memoria vacia: ceros y FFh
+L 0x8010 inicio_1 al principio de verdad
+C 0x8010 La pantalla, los dibujos en los tres tercios, los colores y el record
+B 0x8013 ===== MOVERSE POR EL PLANO =====
+L 0x8013 cabe_arriba HL, la casilla; C y B, la linea y la columna. Deja la respuesta en E032
+C 0x8013 de momento, no
+C 0x801A justo en una casilla?
+C 0x801F ¿justo en una casilla?
+C 0x8024 menos de 4, pared
+C 0x8027 ocupa dos casillas
+C 0x8029 ¿pared?
+L 0x802C entre_dos_arriba
+L 0x802F sube_cuatro_puntos
+C 0x8033 este: su linea
+C 0x8036 este: su columna
+C 0x8039 el dibujo del otro paso, o lo que queda de cortinilla
+C 0x803C cual de los sprites se mueve
+C 0x803F HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+L 0x8043 arriba_desde_una_casilla
+C 0x8043 la casilla de encima
+C 0x8048 ¿pared?
+C 0x804D ¿justo en una casilla?
+C 0x8053 ¿pared?
+C 0x8055 Solo el ladron: si medio cuerpo choca, se aparta
+L 0x8058 pasa_arriba
+L 0x805B esquiva_hacia_la_izquierda Solo el ladron: si medio cuerpo choca, se aparta
+C 0x805B FFh, se mueve un guardia; 0, el ladron
+C 0x805E los guardias, no
+C 0x8061 este: su casilla
+C 0x8064 este: su casilla
+C 0x806A de momento, no
+C 0x806D este: su casilla
+C 0x8070 este: su casilla
+C 0x8073 este: su linea
+C 0x8076 este: su columna
+C 0x8079 una casilla hacia arriba
+L 0x807F esquiva_hacia_la_derecha
+C 0x807F FFh, se mueve un guardia; 0, el ladron
+C 0x8082 ¿es un guardia?
+C 0x8086 ¿justo en una casilla?
+C 0x808B ¿pared?
+C 0x808E este: su casilla
+C 0x8091 este: su casilla
+C 0x8097 de momento, no
+C 0x809A y la luz con el
+C 0x809D Una columna o una linea
+C 0x80A0 este: su casilla
+C 0x80A3 este: su casilla
+C 0x80A6 este: su linea
+C 0x80A9 este: su columna
+C 0x80AC una casilla hacia arriba
+L 0x80B3 sube_y_cambia_de_casilla
+C 0x80B3 este: su casilla
+C 0x80B6 este: su casilla
+C 0x80BD este: su linea
+C 0x80C0 este: su columna
+C 0x80C3 el dibujo de un paso, o lo que queda de cortinilla
+C 0x80C6 cual de los sprites se mueve
+C 0x80C9 HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+C 0x80CD ¿0?
+C 0x80D0 la luz se corre hacia arriba
+C 0x80D2 hacia donde ha pasado de casilla: 10 arriba, 20 abajo, 30 derecha, 40 izquierda
+L 0x80D6 cabe_abajo
+C 0x80D6 de momento, no
+C 0x80DA el fondo
+C 0x80DD ¿justo en una casilla?
+C 0x80E1 la casilla de debajo
+C 0x80E6 ¿pared?
+C 0x80EB ¿justo en una casilla?
+C 0x80F1 ¿pared?
+L 0x80F5 entre_dos_abajo
+L 0x80F8 esquiva_abajo_a_la_izquierda
+C 0x80F8 FFh, se mueve un guardia; 0, el ladron
+C 0x80FB ¿es un guardia?
+C 0x80FE este: su casilla
+C 0x8101 este: su casilla
+C 0x8107 de momento, no
+C 0x810A este: su linea
+C 0x810D este: su columna
+L 0x8112 esquiva_abajo_a_la_derecha
+C 0x8112 FFh, se mueve un guardia; 0, el ladron
+C 0x8115 ¿es un guardia?
+C 0x8119 ¿justo en una casilla?
+C 0x811E ¿pared?
+C 0x8121 este: su casilla
+C 0x8124 este: su casilla
+C 0x812A de momento, no
+C 0x812D Nueve casillas por nueve, alrededor del ladron
+C 0x8130 Una columna o una linea
+C 0x8133 este: su linea
+C 0x8136 este: su columna
+L 0x813C baja_cuatro_puntos
+C 0x8140 este: su linea
+C 0x8143 este: su columna
+C 0x8146 el dibujo del otro paso, o lo que queda de cortinilla
+C 0x8149 cual de los sprites se mueve
+C 0x814C HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+L 0x814F abajo_entre_casillas
+C 0x814F un renglon de la pantalla
+C 0x8154 ¿pared?
+L 0x815A baja_y_cambia_de_casilla
+C 0x815A este: su casilla
+C 0x815D este: su casilla
+C 0x8164 este: su linea
+C 0x8167 este: su columna
+C 0x816A el dibujo de un paso, o lo que queda de cortinilla
+C 0x816D cual de los sprites se mueve
+C 0x8170 HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+C 0x8174 ¿0?
+C 0x8177 la luz se corre hacia abajo
+C 0x8179 hacia donde ha pasado de casilla: 10 arriba, 20 abajo, 30 derecha, 40 izquierda
+L 0x817D cabe_a_la_derecha
+C 0x817D de momento, no
+C 0x8181 el borde
+C 0x8185 ¿justo en una casilla?
+C 0x818A ¿justo en una casilla?
+C 0x8190 ¿pared?
+C 0x8194 un renglon de la pantalla
+C 0x8199 ¿pared?
+L 0x819F derecha_desde_una_casilla
+C 0x81A1 ¿pared?
+L 0x81A4 entre_dos_derecha
+L 0x81A7 esquiva_derecha_hacia_arriba
+C 0x81A7 FFh, se mueve un guardia; 0, el ladron
+C 0x81AA ¿es un guardia?
+C 0x81AD este: su casilla
+C 0x81B0 este: su casilla
+C 0x81B6 de momento, no
+C 0x81B9 este: su columna
+C 0x81BC este: su linea
+L 0x81C1 esquiva_derecha_hacia_abajo
+C 0x81C1 FFh, se mueve un guardia; 0, el ladron
+C 0x81C4 ¿es un guardia?
+C 0x81C7 un renglon de la pantalla
+C 0x81CC ¿pared?
+C 0x81CF este: su casilla
+C 0x81D2 este: su casilla
+C 0x81D8 de momento, no
+C 0x81DB Nueve casillas por nueve, alrededor del ladron
+C 0x81DE Una columna o una linea
+C 0x81E1 este: su linea
+C 0x81E4 este: su columna
+L 0x81EA cuatro_puntos_a_la_derecha
+C 0x81EE el dibujo del otro paso, o lo que queda de cortinilla
+C 0x81F1 cual de los sprites se mueve
+C 0x81F4 HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+C 0x81F7 este: su linea
+C 0x81FA este: su columna
+L 0x81FE derecha_entre_casillas
+C 0x8200 ¿pared?
+L 0x8206 derecha_y_cambia_de_casilla
+C 0x8206 este: su casilla
+C 0x8209 este: su casilla
+C 0x8210 el dibujo de un paso, o lo que queda de cortinilla
+C 0x8213 cual de los sprites se mueve
+C 0x8216 HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+C 0x8219 este: su linea
+C 0x821C este: su columna
+C 0x8220 ¿0?
+C 0x8223 la luz se corre a la derecha
+C 0x8225 hacia donde ha pasado de casilla: 10 arriba, 20 abajo, 30 derecha, 40 izquierda
+L 0x8229 cabe_a_la_izquierda
+C 0x8229 de momento, no
+C 0x822D el borde
+C 0x8231 ¿justo en una casilla?
+L 0x8238 cuatro_puntos_a_la_izquierda
+C 0x823C este: su linea
+C 0x823F este: su columna
+C 0x8242 el dibujo del otro paso, o lo que queda de cortinilla
+C 0x8245 cual de los sprites se mueve
+C 0x8248 HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+L 0x824C izquierda_desde_una_casilla
+C 0x824D ¿justo en una casilla?
+C 0x8253 ¿pared?
+C 0x8257 un renglon de la pantalla
+C 0x825C ¿pared?
+C 0x8260 una casilla hacia arriba
+L 0x8266 izquierda_justa
+C 0x8268 ¿pared?
+L 0x826B pasa_a_la_izquierda
+L 0x826E esquiva_izquierda_hacia_arriba
+C 0x826E FFh, se mueve un guardia; 0, el ladron
+C 0x8271 ¿es un guardia?
+C 0x8274 este: su casilla
+C 0x8277 este: su casilla
+C 0x827D de momento, no
+C 0x8280 este: su casilla
+C 0x8283 este: su casilla
+C 0x8286 este: su linea
+C 0x8289 este: su columna
+L 0x8290 esquiva_izquierda_hacia_abajo
+C 0x8290 FFh, se mueve un guardia; 0, el ladron
+C 0x8293 ¿es un guardia?
+C 0x8296 un renglon de la pantalla
+C 0x829B ¿pared?
+C 0x829E este: su casilla
+C 0x82A1 este: su casilla
+C 0x82A7 de momento, no
+C 0x82AA Nueve casillas por nueve, alrededor del ladron
+C 0x82AD Una columna o una linea
+C 0x82B0 este: su casilla
+C 0x82B3 este: su casilla
+C 0x82B6 este: su linea
+C 0x82B9 este: su columna
+L 0x82C0 izquierda_y_cambia_de_casilla
+C 0x82C0 este: su casilla
+C 0x82C3 este: su casilla
+C 0x82CA este: su linea
+C 0x82CD este: su columna
+C 0x82D0 el dibujo de un paso, o lo que queda de cortinilla
+C 0x82D3 cual de los sprites se mueve
+C 0x82D6 HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+C 0x82DA ¿0?
+C 0x82DD la luz se corre a la izquierda
+C 0x82DF hacia donde ha pasado de casilla: 10 arriba, 20 abajo, 30 derecha, 40 izquierda
+L 0x82E3 pon_el_sprite HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+L 0x82F7 espera
+L 0x82FB otra_vuelta_de_espera
+C 0x82FD ¿0?
+L 0x8303 no_puede
+C 0x8304 si puede: 0, no; 80h, entre dos casillas; 81h, pasa a otra
+L 0x8308 puede_sin_cambiar
+C 0x8308 el muro numero 128
+C 0x830A si puede: 0, no; 80h, entre dos casillas; 81h, pasa a otra
+L 0x830E puede_y_cambia
+C 0x830E el muro numero 129
+C 0x8310 si puede: 0, no; 80h, entre dos casillas; 81h, pasa a otra
+L 0x8314 ladron_arriba
+C 0x8314 el muro numero 1
+C 0x8316 hacia donde mira el ladron
+L 0x8319 mueve_arriba
+C 0x8319 HL, la casilla; C y B, la linea y la columna. Deja la respuesta en E032
+C 0x831D el dibujo de un paso, o lo que queda de cortinilla
+C 0x8320 sin muro ahi, el de detras
+C 0x8321 el dibujo del otro paso, o lo que queda de cortinilla
+C 0x8324 si puede: 0, no; 80h, entre dos casillas; 81h, pasa a otra
+C 0x8327 ¿sin cambiar de casilla?
+C 0x832C ¿pasa a otra?
+L 0x8332 ladron_abajo
+C 0x8332 el muro numero 3
+C 0x8334 hacia donde mira el ladron
+L 0x8337 mueve_abajo
+C 0x833B el dibujo de un paso, o lo que queda de cortinilla
+C 0x833E sin muro ahi, el de detras
+C 0x833F el dibujo del otro paso, o lo que queda de cortinilla
+C 0x8342 si puede: 0, no; 80h, entre dos casillas; 81h, pasa a otra
+C 0x8345 ¿sin cambiar de casilla?
+C 0x834A ¿pasa a otra?
+L 0x8350 ladron_a_la_derecha
+C 0x8350 el muro numero 2
+C 0x8352 hacia donde mira el ladron
+L 0x8355 mueve_a_la_derecha
+C 0x8358 el muro numero 4
+C 0x835A el dibujo de un paso, o lo que queda de cortinilla
+C 0x835D sin muro ahi, el de detras
+C 0x835E el dibujo del otro paso, o lo que queda de cortinilla
+C 0x8361 si puede: 0, no; 80h, entre dos casillas; 81h, pasa a otra
+C 0x8364 ¿sin cambiar de casilla?
+C 0x8369 ¿pasa a otra?
+L 0x836F ladron_a_la_izquierda
+C 0x836F el muro numero 4
+C 0x8371 hacia donde mira el ladron
+L 0x8374 mueve_a_la_izquierda
+C 0x8377 el muro numero 2
+C 0x8379 el dibujo del otro paso, o lo que queda de cortinilla
+C 0x837C sin muro ahi, el de detras
+C 0x837D el dibujo de un paso, o lo que queda de cortinilla
+C 0x8380 si puede: 0, no; 80h, entre dos casillas; 81h, pasa a otra
+C 0x8383 ¿sin cambiar de casilla?
+C 0x8388 ¿pasa a otra?
+B 0x838E ===== COMO PERSIGUE UN GUARDIA =====
+L 0x838E prueba_arriba_y_abajo Si esta cerrado por un lado, por el otro
+C 0x838E FFh, no cabe hacia arriba
+C 0x8391 ¿cabe?
+C 0x8396 FFh, no cabe hacia abajo
+C 0x8399 ¿cabe?
+C 0x839E la columna del ladron, en puntos
+C 0x83A1 en la misma columna que el ladron?
+C 0x83A5 Pregunta por los cuatro lados y lo apunta
+C 0x83A8 la columna del ladron, en puntos
+C 0x83AC el ladron, a la derecha
+L 0x83B0 prueba_abajo_y_arriba
+C 0x83B0 FFh, no cabe hacia abajo
+C 0x83B3 ¿cabe?
+C 0x83B8 FFh, no cabe hacia arriba
+C 0x83BB ¿cabe?
+C 0x83C0 la columna del ladron, en puntos
+C 0x83C7 Pregunta por los cuatro lados y lo apunta
+C 0x83CA la columna del ladron, en puntos
+L 0x83D2 prueba_derecha_e_izquierda
+C 0x83D2 FFh, no cabe hacia la derecha
+C 0x83D5 ¿cabe?
+C 0x83D9 FFh, no cabe hacia la izquierda
+C 0x83DC ¿cabe?
+C 0x83E0 la linea del ladron, en puntos
+C 0x83E3 en la misma linea?
+C 0x83E7 Pregunta por los cuatro lados y lo apunta
+C 0x83EA la linea del ladron, en puntos
+C 0x83EE el ladron, mas abajo
+C 0x83F0 Si esta cerrado por un lado, por el otro
+L 0x83F2 prueba_izquierda_y_derecha
+C 0x83F2 FFh, no cabe hacia la izquierda
+C 0x83F5 ¿cabe?
+C 0x83F9 FFh, no cabe hacia la derecha
+C 0x83FC ¿cabe?
+C 0x8400 la linea del ladron, en puntos
+C 0x8407 Pregunta por los cuatro lados y lo apunta
+C 0x840A la linea del ladron, en puntos
+C 0x8410 Si esta cerrado por un lado, por el otro
+L 0x8413 va_hacia_arriba
+C 0x8413 el muro numero 1
+C 0x8415 hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+L 0x841B va_hacia_abajo
+C 0x841B el muro numero 3
+C 0x841D hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+L 0x8423 va_a_la_derecha
+C 0x8423 el muro numero 2
+C 0x8425 hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+L 0x842B va_a_la_izquierda
+C 0x842D hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+L 0x8433 por_donde_cabe Pregunta por los cuatro lados y lo apunta
+C 0x8437 FFh, no cabe hacia arriba
+L 0x843B borra_las_cuatro
+C 0x843B FFh, no cabe hacia arriba
+C 0x8443 arriba
+C 0x8448 si puede: 0, no; 80h, entre dos casillas; 81h, pasa a otra
+C 0x844B ¿no cabe?
+C 0x8451 FFh, no cabe hacia arriba
+L 0x8454 mira_abajo
+C 0x845B si puede: 0, no; 80h, entre dos casillas; 81h, pasa a otra
+C 0x845E ¿no cabe?
+C 0x8464 FFh, no cabe hacia abajo
+L 0x8467 mira_a_la_derecha
+C 0x846E si puede: 0, no; 80h, entre dos casillas; 81h, pasa a otra
+C 0x8471 ¿no cabe?
+C 0x8477 FFh, no cabe hacia la derecha
+L 0x847A mira_a_la_izquierda
+C 0x8481 si puede: 0, no; 80h, entre dos casillas; 81h, pasa a otra
+C 0x8484 ¿no cabe?
+C 0x8489 FFh, no cabe hacia la izquierda
+L 0x848D no_des_la_vuelta_arriba Venia bajando: que no suba, salvo que no haya otra salida
+C 0x848E FFh, no cabe hacia abajo
+C 0x8491 ¿cabe?
+C 0x8495 FFh, no cabe hacia la derecha
+C 0x8498 ¿cabe?
+C 0x849C FFh, no cabe hacia la izquierda
+C 0x849F ¿cabe?
+C 0x84A4 hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+L 0x84A9 cierra_arriba
+C 0x84AB FFh, no cabe hacia arriba
+L 0x84B0 no_des_la_vuelta_abajo
+C 0x84B1 FFh, no cabe hacia arriba
+C 0x84B4 ¿cabe?
+C 0x84B8 FFh, no cabe hacia la derecha
+C 0x84BB ¿cabe?
+C 0x84BF FFh, no cabe hacia la izquierda
+C 0x84C2 ¿cabe?
+C 0x84C7 hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+L 0x84CC cierra_abajo
+C 0x84CE FFh, no cabe hacia abajo
+L 0x84D3 no_des_la_vuelta_a_la_derecha
+C 0x84D4 FFh, no cabe hacia abajo
+C 0x84D7 ¿cabe?
+C 0x84DB FFh, no cabe hacia arriba
+C 0x84DE ¿cabe?
+C 0x84E2 FFh, no cabe hacia la izquierda
+C 0x84E5 ¿cabe?
+C 0x84EA hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+L 0x84EF cierra_la_derecha
+C 0x84F1 FFh, no cabe hacia la derecha
+L 0x84F6 no_des_la_vuelta_a_la_izquierda Mira dos veces abajo y ninguna arriba: un despiste
+C 0x84F7 FFh, no cabe hacia abajo
+C 0x84FA ¿cabe?
+C 0x84FE FFh, no cabe hacia la derecha
+C 0x8501 ¿cabe?
+C 0x8505 FFh, no cabe hacia abajo
+C 0x8508 ¿cabe?
+C 0x850D hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+L 0x8512 cierra_la_izquierda
+C 0x8514 FFh, no cabe hacia la izquierda
+L 0x8519 mueve_a_un_guardia
+C 0x8519 es un guardia
+C 0x851B FFh, se mueve un guardia; 0, el ladron
+C 0x851E Pregunta por los cuatro lados y lo apunta
+C 0x8521 la linea del ladron, en puntos
+C 0x8524 la distancia en lineas
+C 0x8527 las que no estan apretadas, a cero
+L 0x8529 distancia_en_columnas
+C 0x852A la columna del ladron, en puntos
+C 0x8530 las que no estan apretadas, a cero
+L 0x8532 por_donde_primero
+C 0x8532 por donde este mas lejos
+L 0x8537 primero_en_vertical
+C 0x8537 si esta encima, no sigue
+C 0x853A hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+C 0x853D ¿empieza?
+C 0x8541 ¿iba hacia arriba?
+C 0x8548 Venia bajando: que no suba, salvo que no haya otra salida
+L 0x854B hacia_arriba_o_hacia_abajo
+C 0x854B la linea del ladron, en puntos
+C 0x8554 Si esta cerrado por un lado, por el otro
+L 0x8557 primero_en_horizontal
+C 0x8557 si esta encima, no sigue
+C 0x855A hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+C 0x855D ¿empieza?
+C 0x8561 ¿iba a la derecha?
+C 0x8563 Mira dos veces abajo y ninguna a la derecha: un despiste
+C 0x8566 ¿pared?
+L 0x856B hacia_un_lado_o_el_otro
+C 0x856B la columna del ladron, en puntos
+L 0x8577 ya_lo_tiene
+C 0x8577 la linea del ladron, en puntos
+C 0x857C la columna del ladron, en puntos
+B 0x8583 ===== LOS PUNTOS =====
+L 0x8583 pinta_el_numero
+C 0x8585 sus cinco cifras
+C 0x8588 el numero que se pinta
+C 0x858B HL, el numero; BC, a donde
+L 0x8590 saca_las_cinco_cifras HL, el numero; BC, a donde
+C 0x8590 diez mil
+C 0x8593 Restando
+C 0x8596 mil
+C 0x8599 Restando
+C 0x859C cien
+C 0x859F Restando
+C 0x85A2 diez
+C 0x85A5 Restando
+C 0x85AB Restando
+L 0x85AF saca_una_cifra Restando
+L 0x85B1 otra_resta
+C 0x85B6 lo que sobra
+L 0x85BB pinta_las_cifras
+C 0x85BB sus cinco cifras
+C 0x85BE donde se pinta el numero
+L 0x85C3 otra_cifra
+C 0x85C6 de numero a letra
+L 0x85D5 que_hay_aqui
+C 0x85D5 en que casilla del plano esta el ladron
+C 0x85D9 nada
+C 0x85DC una llave
+C 0x85E0 la caja
+C 0x85E4 la puerta
+L 0x85EE coge_la_llave
+C 0x85EE el suelo que habia debajo
+C 0x85F1 del plano, en E100, a la pantalla
+C 0x85F5 un caracter
+C 0x85F8 las cosas que lleva: cinco llaves y la caja
+C 0x85FC las cosas que lleva: cinco llaves y la caja
+C 0x85FF al cuadro de cosas
+C 0x8604 el dibujo de una llave
+C 0x8606 un caracter
+C 0x8609 los puntos, entre diez
+C 0x860C 200 puntos
+C 0x8610 los puntos, entre diez
+L 0x861A abre_la_caja
+C 0x861A las cosas que lleva: cinco llaves y la caja
+C 0x861D con las cinco llaves
+C 0x8621 las cosas que lleva: cinco llaves y la caja
+C 0x8625 letrero GO DOOR
+C 0x8628 el dibujo del sprite 22
+C 0x862B "GO DOOR", en vez de las llaves
+C 0x862D B, cuantas; DE, de donde; HL, a donde
+C 0x8630 los puntos, entre diez
+C 0x8633 1.000 puntos
+C 0x8637 los puntos, entre diez
+C 0x863E la caja, abierta
+C 0x8644 del plano, en E100, a la pantalla
+C 0x8648 un caracter
+C 0x864D un caracter
+C 0x8650 una casilla hacia arriba
+C 0x8656 un caracter
+C 0x865B un caracter
+L 0x866A abre_la_puerta
+C 0x866A las cosas que lleva: cinco llaves y la caja
+C 0x866D con lo de la caja
+C 0x8670 32 veces 100 puntos
+L 0x8672 otra_vez_la_puerta
+C 0x8672 el dibujo del sprite 9
+L 0x8677 pinta_la_puerta_abierta
+C 0x867A un caracter
+C 0x867F un caracter
+C 0x868B los puntos, entre diez
+C 0x8692 los puntos, entre diez
+C 0x869A lo que dura una vuelta
+C 0x869F el plano que toca
+C 0x86A3 el plano de esta planta, por si hay que repetirla
+L 0x86AC espera_con_la_puerta
+C 0x86AC lo que dura una vuelta
+C 0x86B2 la planta: empieza en la 8
+C 0x86B5 una planta mas abajo
+C 0x86B6 la planta: empieza en la 8
+C 0x86BA Y vuelta a la octava
+L 0x86BF ha_salido_del_edificio Y vuelta a la octava
+C 0x86C1 la planta: empieza en la 8
+C 0x86C4 la primera
+C 0x86C8 el plano que toca
+C 0x86CC el plano de esta planta, por si hay que repetirla
+L 0x86DA lo_ha_cogido_un_guardia Si alguno de los tres, sin aturdir, esta en su mismo sitio
+C 0x86DA la linea del ladron, en puntos
+C 0x86DE lo que le queda de aturdido al primer guardia
+C 0x86E1 ¿despierto?
+C 0x86E5 el sitio del primer guardia
+C 0x86E8 en el mismo sitio?
+L 0x86ED el_segundo_guardia
+C 0x86ED lo que le queda de aturdido al segundo
+C 0x86F0 ¿despierto?
+C 0x86F4 el sitio del segundo guardia
+L 0x86FC el_tercer_guardia
+C 0x86FC lo que le queda de aturdido al tercero
+C 0x86FF ¿despierto?
+C 0x8702 el sitio del tercer guardia
+L 0x8709 cogido
+C 0x870C el plano de esta planta, por si hay que repetirla
+C 0x8710 el plano que toca
+L 0x8716 espera_cogido
+C 0x8716 lo que dura una vuelta
+C 0x871E los hombres que quedan
+C 0x8721 era el ultimo
+C 0x8726 los hombres que quedan
+C 0x8729 el plano de esta planta, por si hay que repetirla
+C 0x872D el plano que toca
+L 0x8735 fin_de_la_partida
+C 0x8735 ensena la planta entera
+C 0x8743 letrero GAME OVER
+C 0x8746 el dibujo del sprite 10
+C 0x8749 B, cuantas; DE, de donde; HL, a donde
+L 0x874E espera_el_final
+C 0x874E lo que dura una vuelta
+C 0x8757 "PRODUCED BY WAYLIMIT. COPYRIGHT 1983 BY M. YAMANA"
+B 0x8763 ===== UNA VUELTA DEL JUEGO =====
+L 0x8763 vuelta_del_juego
+C 0x8766 hacia donde ha pasado de casilla: 10 arriba, 20 abajo, 30 derecha, 40 izquierda
+C 0x876B mueve la luz
+C 0x8771 Si alguno de los tres, sin aturdir, esta en su mismo sitio
+C 0x877A lo que dura una vuelta
+L 0x8780 mueve_al_ladron
+C 0x8780 lo que falta para mover al ladron
+C 0x8783 ¿ya le toca?
+C 0x8788 lo que falta para mover al ladron
+L 0x878C le_toca
+C 0x878E lo que falta para mover al ladron
+C 0x8791 el dibujo del sprite 24
+C 0x8794 cual de los sprites se mueve
+C 0x8797 en que casilla del plano esta el ladron
+C 0x879B la linea del ladron, en puntos
+C 0x87A0 FFh, se mueve un guardia; 0, el ladron
+C 0x87A3 hacia donde ha pasado de casilla: 10 arriba, 20 abajo, 30 derecha, 40 izquierda
+C 0x87A7 los cursores y el mando 1
+C 0x87AC y el mando 2
+L 0x87B0 mira_la_palanca A, cual
+C 0x87B1 ¿aprieta?
+C 0x87B4 FFh, acaba de apretar el boton
+C 0x87B7 ¿acaba de apretar?
+C 0x87C0 la linea del ladron, en puntos
+C 0x87C4 en que casilla del plano esta el ladron
+C 0x87C7 arriba
+C 0x87CC derecha
+C 0x87D1 abajo
+C 0x87D6 izquierda
+L 0x87DC mira_el_boton
+C 0x87E2 el boton de la palanca 1
+C 0x87EA como estaba el boton
+C 0x87EF como estaba el boton
+C 0x87FC FFh, acaba de apretar el boton
+L 0x8800 sin_cambios
+C 0x8801 FFh, acaba de apretar el boton
+L 0x8805 dispara
+C 0x8806 FFh, acaba de apretar el boton
+C 0x8809 lo que le queda de vuelo al disparo
+C 0x880C ¿hay uno volando?
+C 0x880F siete pasos de vuelo
+C 0x8811 lo que le queda de vuelo al disparo
+C 0x8814 los disparos que le quedan
+C 0x8817 no le quedan
+C 0x881D los disparos que le quedan
+C 0x8820 el dibujo del sprite 24
+C 0x8825 un caracter
+C 0x8828 en que casilla del plano esta el ladron
+C 0x882B la linea del ladron, en puntos
+C 0x882F hacia donde mira el ladron
+C 0x8832 hacia donde va el disparo
+L 0x8843 dispara_hacia_arriba
+C 0x8843 una casilla hacia arriba
+C 0x8848 contra la pared
+C 0x884A Disparar contra la pared que se tiene delante no cuenta
+C 0x884D la columna del ladron, en puntos
+C 0x8850 ¿justo en una casilla?
+C 0x8859 donde va el disparo
+L 0x8860 dispara_hacia_abajo
+C 0x8860 un renglon de la pantalla
+C 0x8867 Disparar contra la pared que se tiene delante no cuenta
+C 0x886A la columna del ladron, en puntos
+C 0x886D ¿justo en una casilla?
+C 0x8876 donde va el disparo
+L 0x887D dispara_a_la_derecha
+C 0x8881 Disparar contra la pared que se tiene delante no cuenta
+C 0x8884 la linea del ladron, en puntos
+C 0x8887 ¿justo en una casilla?
+C 0x8890 donde va el disparo
+L 0x8897 dispara_a_la_izquierda
+C 0x889B Disparar contra la pared que se tiene delante no cuenta
+C 0x889E la linea del ladron, en puntos
+C 0x88A1 ¿justo en una casilla?
+C 0x88AA donde va el disparo
+L 0x88B1 mira_el_record
+C 0x88B1 los puntos, entre diez
+C 0x88B4 el record, entre diez
+C 0x88BD los puntos, entre diez
+C 0x88C0 el record, entre diez
+L 0x88C4 mueve_el_disparo
+C 0x88C4 lo que le queda de vuelo al disparo
+C 0x88C7 ¿hay uno volando?
+C 0x88CD lo que le queda de vuelo al disparo
+C 0x88D0 el dibujo del sprite 24
+C 0x88D5 un caracter
+C 0x88D8 donde va el disparo
+C 0x88DC que hay delante
+C 0x88E1 hacia donde va el disparo
+C 0x88E4 ¿hacia arriba?
+C 0x88E8 ¿a la derecha?
+C 0x88ED ¿hacia abajo?
+L 0x88F5 disparo_hacia_arriba
+C 0x88F6 pared
+C 0x8900 donde va el disparo
+C 0x8907 el dibujo del sprite 24
+C 0x890A HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+L 0x8913 disparo_hacia_abajo
+C 0x8914 ¿pared?
+C 0x891E donde va el disparo
+C 0x8925 el dibujo del sprite 24
+C 0x8928 HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+L 0x8931 disparo_a_la_derecha
+C 0x8932 ¿pared?
+C 0x893C donde va el disparo
+C 0x8943 el dibujo del sprite 24
+C 0x8946 HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+L 0x894F disparo_a_la_izquierda
+C 0x8950 ¿pared?
+C 0x895A donde va el disparo
+C 0x8961 el dibujo del sprite 24
+C 0x8964 HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+L 0x896A donde_ha_llegado
+C 0x896A donde va el disparo
+L 0x896E le_da_a_un_guardia
+C 0x896E lo que le queda de vuelo al disparo
+C 0x8971 ¿sigue volando?
+C 0x8973 el sitio del primer guardia
+C 0x897D diez vueltas aturdido
+C 0x897F lo que le queda de aturdido al primer guardia
+C 0x8982 el sitio del primer guardia
+C 0x8986 tumbado
+C 0x8988 el dibujo del sprite 24
+C 0x898B HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+L 0x8992 al_segundo
+C 0x8992 el sitio del segundo guardia
+C 0x899C lo que le queda de aturdido al segundo
+C 0x899F el sitio del segundo guardia
+C 0x89A5 el dibujo del sprite 24
+C 0x89A8 HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+L 0x89AF al_tercero
+C 0x89AF el sitio del tercer guardia
+C 0x89B8 lo que le queda de aturdido al tercero
+C 0x89BB el sitio del tercer guardia
+C 0x89C1 el dibujo del sprite 24
+C 0x89C4 HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+L 0x89CB no_lo_gasta Disparar contra la pared que se tiene delante no cuenta
+C 0x89CB los disparos que le quedan
+C 0x89CF los disparos que le quedan
+L 0x89D2 quita_el_disparo
+C 0x89D2 el dibujo del sprite 24
+C 0x89D8 fuera de la pantalla
+C 0x89DE lo que le queda de vuelo al disparo
+B 0x89E2 ===== LA LUZ =====
+L 0x89E2 mueve_la_luz
+C 0x89E2 Nueve casillas por nueve, alrededor del ladron
+C 0x89E5 Una columna o una linea
+L 0x89E9 pinta_lo_iluminado Nueve casillas por nueve, alrededor del ladron
+C 0x89E9 la linea del ladron, en puntos
+C 0x89EE cinco casillas mas alla
+C 0x89F2 hasta que columna llega la luz
+C 0x89FA hasta que linea llega la luz
+C 0x89FE A, en puntos; sin salirse
+C 0x8A03 A, en puntos; sin salirse
+C 0x8A07 C, la linea; B, la columna. HL, su casilla en el plano
+L 0x8A0B otra_linea_de_luz
+L 0x8A0E otra_casilla_de_luz
+C 0x8A10 del plano a la pantalla
+C 0x8A14 un caracter
+C 0x8A24 hasta que columna llega la luz
+L 0x8A2C linea_siguiente
+C 0x8A2E un renglon de la pantalla
+C 0x8A34 donde empieza el marcador
+C 0x8A39 hasta que linea llega la luz
+L 0x8A41 fin_de_la_luz
+L 0x8A42 apaga_lo_que_queda_atras Una columna o una linea
+C 0x8A42 hacia donde ha pasado de casilla: 10 arriba, 20 abajo, 30 derecha, 40 izquierda
+C 0x8A45 ¿hacia arriba?
+C 0x8A49 ¿hacia abajo?
+C 0x8A4E ¿a la derecha?
+C 0x8A52 la linea del ladron, en puntos
+L 0x8A5B busca_el_borde_derecho
+L 0x8A63 columna_del_borde
+L 0x8A66 apaga_una_columna
+C 0x8A67 A, en puntos; sin salirse
+C 0x8A6B C, la linea; B, la columna. HL, su casilla en el plano
+C 0x8A6F del plano, en E100, a la pantalla
+L 0x8A73 apaga_otra_casilla
+C 0x8A74 negro
+C 0x8A76 un caracter
+C 0x8A79 un renglon de la pantalla
+C 0x8A85 hasta que linea llega la luz
+L 0x8A8E borde_izquierdo
+C 0x8A8E la linea del ladron, en puntos
+L 0x8A97 busca_el_borde_izquierdo
+L 0x8A9D columna_izquierda
+L 0x8AA3 borde_de_abajo
+C 0x8AA3 la linea del ladron, en puntos
+C 0x8AA8 A, en puntos; sin salirse
+L 0x8AB2 busca_el_borde_de_abajo
+L 0x8ABA linea_de_abajo
+L 0x8ABE apaga_una_linea
+C 0x8ABE C, la linea; B, la columna. HL, su casilla en el plano
+C 0x8AC2 del plano, en E100, a la pantalla
+L 0x8AC6 apaga_otra
+C 0x8AC9 un caracter
+C 0x8AD5 hasta que columna llega la luz
+L 0x8ADD fin_de_apagar
+L 0x8ADE borde_de_arriba
+C 0x8ADE la linea del ladron, en puntos
+C 0x8AE3 A, en puntos; sin salirse
+L 0x8AED busca_el_borde_de_arriba
+L 0x8AF3 linea_de_arriba
+L 0x8AFA cinco_casillas_antes A, en puntos; sin salirse
+L 0x8AFF otra_antes
+L 0x8B05 en_el_borde
+B 0x8B09 ===== LOS TRES GUARDIAS =====
+L 0x8B09 mueve_a_los_guardias
+C 0x8B09 lo que falta para mover al primer guardia
+C 0x8B0C ¿ya le toca?
+C 0x8B11 lo que falta para mover al primer guardia
+L 0x8B16 primer_guardia
+C 0x8B16 el mas rapido
+C 0x8B18 lo que falta para mover al primer guardia
+C 0x8B1B lo que le queda de aturdido al primer guardia
+C 0x8B1E ¿despierto?
+C 0x8B23 lo que le queda de aturdido al primer guardia
+L 0x8B27 persigue_el_primero
+C 0x8B28 lo que le queda de aturdido al primer guardia
+C 0x8B2B en que casilla esta el primer guardia
+C 0x8B2F el sitio del primer guardia
+C 0x8B33 el dibujo del sprite 24
+C 0x8B36 cual de los sprites se mueve
+C 0x8B39 en que casilla esta el primer guardia
+C 0x8B3C el sitio del primer guardia
+C 0x8B40 hacia donde iba el primer guardia
+C 0x8B43 hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+C 0x8B49 hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+C 0x8B4C hacia donde iba el primer guardia
+L 0x8B4F segundo_guardia
+C 0x8B4F lo que falta para mover al segundo
+C 0x8B52 ¿ya le toca?
+C 0x8B57 lo que falta para mover al segundo
+L 0x8B5C le_toca_al_segundo
+C 0x8B5E lo que falta para mover al segundo
+C 0x8B61 lo que le queda de aturdido al segundo
+C 0x8B64 ¿despierto?
+C 0x8B69 lo que le queda de aturdido al segundo
+L 0x8B6D persigue_el_segundo
+C 0x8B6E lo que le queda de aturdido al segundo
+C 0x8B71 en que casilla esta el segundo
+C 0x8B75 el sitio del segundo guardia
+C 0x8B79 el dibujo del sprite 24
+C 0x8B7C cual de los sprites se mueve
+C 0x8B7F en que casilla esta el segundo
+C 0x8B82 el sitio del segundo guardia
+C 0x8B86 hacia donde iba el segundo
+C 0x8B89 hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+C 0x8B8F hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+C 0x8B92 hacia donde iba el segundo
+L 0x8B95 tercer_guardia
+C 0x8B95 lo que falta para mover al tercero
+C 0x8B98 ¿ya le toca?
+C 0x8B9D lo que falta para mover al tercero
+L 0x8BA1 le_toca_al_tercero
+C 0x8BA1 el mas lento
+C 0x8BA3 lo que falta para mover al tercero
+C 0x8BA6 lo que le queda de aturdido al tercero
+C 0x8BA9 ¿despierto?
+C 0x8BAE lo que le queda de aturdido al tercero
+L 0x8BB2 persigue_el_tercero
+C 0x8BB3 lo que le queda de aturdido al tercero
+C 0x8BB8 no lo lee nadie
+C 0x8BBB en que casilla esta el tercero
+C 0x8BBF el sitio del tercer guardia
+C 0x8BC3 el dibujo del sprite 24
+C 0x8BC6 cual de los sprites se mueve
+C 0x8BC9 en que casilla esta el tercero
+C 0x8BCC el sitio del tercer guardia
+C 0x8BD0 hacia donde iba el tercero
+C 0x8BD3 hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+C 0x8BD9 hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+C 0x8BDC hacia donde iba el tercero
+L 0x8BE0 pinta_la_planta El numero, en dos cifras
+C 0x8BE0 la planta: empieza en la 8
+C 0x8BED el dibujo del sprite 22
+C 0x8BF0 un caracter
+L 0x8BF9 diez_y_pico
+C 0x8BFD el dibujo del sprite 22
+C 0x8C00 un caracter
+L 0x8C09 veinte_y_pico
+C 0x8C0D el dibujo del sprite 22
+C 0x8C10 un caracter
+L 0x8C19 pinta_los_hombres
+C 0x8C19 los hombres que quedan
+C 0x8C1E el dibujo del sprite 22
+L 0x8C24 pinta_los_puntos
+C 0x8C24 los puntos, entre diez
+C 0x8C27 el numero que se pinta
+C 0x8C2A el dibujo del sprite 22
+C 0x8C2D donde se pinta el numero
+C 0x8C33 el ultimo cero, siempre
+C 0x8C35 el dibujo del sprite 22
+C 0x8C38 un caracter
+L 0x8C3C coloca_a_los_cuatro De los ocho bytes que van detras del plano
+C 0x8C3E la linea del ladron, en puntos
+L 0x8C42 coloca_a_otro
+C 0x8C43 la columna
+C 0x8C46 la linea
+C 0x8C49 C, la linea; B, la columna. HL, su casilla en el plano
+C 0x8C52 su casilla
+C 0x8C63 el plano que toca
+L 0x8C6B copia_el_plano 19 renglones de 30, dentro de un marco
+C 0x8C6E 19
+C 0x8C70 30
+C 0x8C73 la primera casilla, por dentro del marco
+L 0x8C76 otro_renglon_del_plano
+C 0x8C7A un renglon
+C 0x8C7D 32 en el marco
+C 0x8C80 30 en el cartucho
+C 0x8C93 De los ocho bytes que van detras del plano
+L 0x8C97 escribe_en_la_pantalla
+L 0x8C9D casilla_de_un_sitio C, la linea; B, la columna. HL, su casilla en el plano
+C 0x8C9E una fila antes del plano
+L 0x8CA1 cuenta_lineas
+C 0x8CA1 un renglon de la pantalla
+L 0x8CAB cuenta_columnas
+L 0x8CB1 record_de_salida
+C 0x8CB1 10.000 puntos
+C 0x8CB4 el record, entre diez
+L 0x8CB7 partida_nueva
+C 0x8CBA los puntos, entre diez
+C 0x8CBD la octava planta
+C 0x8CBF la planta: empieza en la 8
+C 0x8CC2 cinco hombres
+C 0x8CC4 los hombres que quedan
+C 0x8CC8 lo que falta para mover al ladron
+C 0x8CCC lo que falta para mover al primer guardia
+C 0x8CD0 lo que falta para mover al segundo
+C 0x8CD4 lo que falta para mover al tercero
+C 0x8CDB el plano que toca
+C 0x8CDF el plano de esta planta, por si hay que repetirla
+C 0x8CE4 hacia donde iba el primer guardia
+L 0x8CE9 borra_las_direcciones
+C 0x8CE9 hacia donde iba el primer guardia
+L 0x8CEE pon_los_cuatro_sprites
+C 0x8CEE el dibujo del sprite 24
+C 0x8CF1 cual de los sprites se mueve
+C 0x8CF6 la linea del ladron, en puntos
+C 0x8CFA HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+C 0x8CFD el dibujo del sprite 24
+C 0x8D00 cual de los sprites se mueve
+C 0x8D05 el sitio del primer guardia
+C 0x8D09 HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+C 0x8D0C el dibujo del sprite 24
+C 0x8D0F cual de los sprites se mueve
+C 0x8D14 el sitio del segundo guardia
+C 0x8D18 HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+C 0x8D1B el dibujo del sprite 24
+C 0x8D1E cual de los sprites se mueve
+C 0x8D23 el sitio del tercer guardia
+C 0x8D27 HL, sus atributos; C, la linea; B, la columna; A, el dibujo
+L 0x8D2B espera_con_boton Y si se aprieta, a jugar
+L 0x8D2E otra_espera_con_boton
+C 0x8D2E lo que dura una vuelta
+L 0x8D38 espera_larga
+L 0x8D3B otra_larga
+C 0x8D3B lo que dura una vuelta
+B 0x8D42 ===== EMPIEZA UNA PLANTA =====
+L 0x8D42 empieza_la_planta
+L 0x8D4E espera_a_la_musica
+C 0x8D5A el ladron, rojo
+C 0x8D5C el dibujo del sprite 24
+C 0x8D5F un caracter
+C 0x8D62 el dibujo del sprite 24
+L 0x8D67 color_de_los_guardias
+C 0x8D67 verdes
+C 0x8D69 un caracter
+C 0x8D72 el dibujo del sprite 24
+C 0x8D75 el disparo, blanco
+C 0x8D77 un caracter
+C 0x8D7A el plano que toca
+C 0x8D7E 19 renglones de 30, dentro de un marco
+C 0x8D84 El numero, en dos cifras
+C 0x8D8B las cosas que lleva: cinco llaves y la caja
+C 0x8D8E los puntos, entre diez
+C 0x8D91 el numero que se pinta
+C 0x8D97 En espiral desde la puerta: se ve entera un momento
+C 0x8D9D Por los cuatro lados, hasta dejarlo a oscuras
+C 0x8DA0 Nueve casillas por nueve, alrededor del ladron
+C 0x8DA4 como estaba el boton
+C 0x8DA7 lo que le queda de vuelo al disparo
+C 0x8DAA lo que le queda de aturdido al primer guardia
+C 0x8DAD lo que le queda de aturdido al segundo
+C 0x8DB0 lo que le queda de aturdido al tercero
+C 0x8DB3 cuatro disparos
+C 0x8DB5 los disparos que le quedan
+C 0x8DB8 Dos voces
+L 0x8DBE letrero_de_la_planta
+C 0x8DC0 el dibujo del sprite 10
+C 0x8DC3 letreros del marcador
+C 0x8DC6 B, cuantas; DE, de donde; HL, a donde
+C 0x8DC9 la planta: empieza en la 8
+C 0x8DCE el dibujo del sprite 10
+C 0x8DD1 un caracter
+L 0x8DD5 prepara_el_video
+C 0x8DD5 el dibujo del sprite 24
+C 0x8DDB fuera de la pantalla
+C 0x8DE2 registros del video
+L 0x8DE5 otro_registro
+C 0x8DEE los ocho
+L 0x8DFC cierra_la_cortinilla Por los cuatro lados, hasta dejarlo a oscuras
+C 0x8DFC el dibujo del sprite 0
+C 0x8DFF la cortinilla: el renglon de arriba
+C 0x8E02 la cortinilla: la columna de la izquierda
+C 0x8E05 el dibujo del sprite 20
+C 0x8E08 la cortinilla: el de abajo
+C 0x8E0B el dibujo del sprite 0
+C 0x8E0E la cortinilla: la de la derecha
+C 0x8E13 el dibujo de un paso, o lo que queda de cortinilla
+C 0x8E18 el dibujo del otro paso, o lo que queda de cortinilla
+L 0x8E1B un_paso_de_cortinilla
+C 0x8E1B el dibujo de un paso, o lo que queda de cortinilla
+C 0x8E1E ¿queda?
+C 0x8E23 el dibujo de un paso, o lo que queda de cortinilla
+C 0x8E26 la cortinilla: el renglon de arriba
+C 0x8E29 32 bytes
+C 0x8E31 un renglon de la pantalla
+C 0x8E35 la cortinilla: el renglon de arriba
+C 0x8E38 la cortinilla: el de abajo
+C 0x8E3B 32 bytes
+C 0x8E41 una casilla hacia arriba
+C 0x8E45 la cortinilla: el de abajo
+L 0x8E48 y_por_los_lados
+C 0x8E48 el dibujo del otro paso, o lo que queda de cortinilla
+C 0x8E4B ¿queda?
+C 0x8E4F el dibujo del otro paso, o lo que queda de cortinilla
+C 0x8E52 la cortinilla: la columna de la izquierda
+C 0x8E59 la cortinilla: la columna de la izquierda
+C 0x8E5C la cortinilla: la de la derecha
+C 0x8E63 la cortinilla: la de la derecha
+L 0x8E68 espera_de_cortinilla
+C 0x8E68 lo que dura una vuelta
+L 0x8E70 rellena_la_VRAM
+L 0x8E7A borra_una_columna
+L 0x8E7D borra_otra
+C 0x8E7F un caracter
+C 0x8E82 un renglon de la pantalla
+L 0x8E8A borra_la_pantalla
+C 0x8E8A el dibujo del sprite 24
+C 0x8E90 los sprites, fuera
+C 0x8E95 todo, hueco
+C 0x8E97 el dibujo del sprite 0
+L 0x8EAC borra_el_plano
+C 0x8EAC el plano de la planta, 32 por 21
+L 0x8EB2 borra_otra_casilla
+C 0x8EB4 hueco
+L 0x8EC8 pinta_los_rotulos
+C 0x8EC8 el dibujo del sprite 21
+C 0x8ECB letrero SCORE
+C 0x8ED1 el dibujo del sprite 21
+C 0x8ED7 el dibujo del sprite 21
+C 0x8EDD el dibujo del sprite 21
+L 0x8EE4 cinco_letras
+L 0x8EE6 pinta_letras B, cuantas; DE, de donde; HL, a donde
+L 0x8F1E pon_el_marco
+C 0x8F1E arriba
+C 0x8F28 abajo
+C 0x8F34 por la izquierda
+C 0x8F3C por la derecha
+L 0x8F43 pinta_el_marcador
+C 0x8F43 el dibujo del sprite 21
+C 0x8F4B el dibujo del sprite 21
+C 0x8F51 el dibujo del sprite 21
+C 0x8F57 el dibujo del sprite 21
+C 0x8F5D el dibujo del sprite 21
+C 0x8F63 el dibujo del sprite 21
+C 0x8F69 el dibujo del sprite 21
+C 0x8F6F el dibujo del sprite 21
+C 0x8F75 el dibujo del sprite 21
+C 0x8F7B el dibujo del sprite 23
+C 0x8F7E 32 bytes
+L 0x8F87 una_fila_de_pared
+L 0x8F8C una_columna_de_pared
+C 0x8F8F un renglon de la pantalla
+L 0x8F96 tres_hacia_abajo
+L 0x8F98 otro_hacia_abajo
+C 0x8F9D un renglon de la pantalla
+L 0x8FA6 copia_un_tercio
+C 0x8FA6 un tercio de la pantalla
+L 0x8FA9 copia_a_la_VRAM
+L 0x8FB1 inicio La pantalla, los dibujos en los tres tercios, los colores y el record
+C 0x8FB4 Cuelga la interrupcion y lo calla todo
+C 0x8FB7 dibujos de los caracteres
+C 0x8FEA los colores de los caracteres, tercio 1
+C 0x8FF5 los colores de los caracteres, tercio 2
+C 0x8FFB los colores de los caracteres, tercio 3
+C 0x9001 los colores de los caracteres, tercio 1
+C 0x900C los colores de los caracteres, tercio 2
+C 0x9012 los colores de los caracteres, tercio 1
+C 0x901D los colores de los caracteres, tercio 2
+C 0x9023 los colores de los caracteres, tercio 1
+C 0x9029 fuera de la pantalla
+C 0x902E los colores de los caracteres, tercio 2
+B 0x9067 ===== LA PORTADA =====
+L 0x9067 creditos "PRODUCED BY WAYLIMIT. COPYRIGHT 1983 BY M. YAMANA"
+C 0x906F no lo lee nadie
+C 0x907B el dibujo del sprite 9
+C 0x907E letreros de la portada
+C 0x9083 B, cuantas; DE, de donde; HL, a donde
+C 0x9086 el dibujo del sprite 10
+C 0x908B B, cuantas; DE, de donde; HL, a donde
+C 0x908E el dibujo del sprite 12
+C 0x9093 B, cuantas; DE, de donde; HL, a donde
+C 0x9096 Y si se aprieta, a jugar
+C 0x9099 el dibujo del sprite 16
+C 0x909E B, cuantas; DE, de donde; HL, a donde
+C 0x90A1 Y si se aprieta, a jugar
+L 0x90A4 portada "ASCII PRESENTS", el rotulo y "DESIGNED BY R. TOKUDA"; luego, los puntos y el record
+C 0x90A7 Caracteres seguidos, del 4Eh en adelante
+C 0x90AD Y si se aprieta, a jugar
+C 0x90B0 el dibujo del sprite 2
+C 0x90B8 B, cuantas; DE, de donde; HL, a donde
+C 0x90BB el dibujo del sprite 14
+C 0x90C0 B, cuantas; DE, de donde; HL, a donde
+C 0x90C3 el dibujo del sprite 17
+C 0x90C8 B, cuantas; DE, de donde; HL, a donde
+C 0x90CB el dibujo del sprite 15
+C 0x90D3 B, cuantas; DE, de donde; HL, a donde
+C 0x90D6 el dibujo del sprite 20
+C 0x90DE B, cuantas; DE, de donde; HL, a donde
+C 0x90E1 Y si se aprieta, a jugar
+C 0x90E4 Y si se aprieta, a jugar
+C 0x90ED Caracteres seguidos, del 4Eh en adelante
+C 0x90F0 el dibujo del sprite 2
+C 0x90F8 B, cuantas; DE, de donde; HL, a donde
+C 0x90FB el dibujo del sprite 13
+C 0x9100 B, cuantas; DE, de donde; HL, a donde
+C 0x9103 el dibujo del sprite 15
+C 0x9108 B, cuantas; DE, de donde; HL, a donde
+C 0x910B el dibujo del sprite 17
+C 0x9110 B, cuantas; DE, de donde; HL, a donde
+C 0x9113 el dibujo del sprite 19
+C 0x911B B, cuantas; DE, de donde; HL, a donde
+C 0x911E el dibujo del sprite 21
+C 0x9121 donde se pinta el numero
+C 0x9124 el record, entre diez
+C 0x9127 el numero que se pinta
+C 0x912D el dibujo del sprite 21
+C 0x9132 un caracter
+L 0x913B baila Las cuatro figuras de la portada
+C 0x914A Las cuatro figuras de la portada
+C 0x914C "ASCII PRESENTS", el rotulo y "DESIGNED BY R. TOKUDA"; luego, los puntos y el record
+L 0x914F boton_de_empezar
+L 0x915B coloca_las_figuras
+C 0x915D el dibujo del sprite 24
+L 0x9162 su_linea
+C 0x9162 un caracter
+C 0x916D el dibujo del sprite 24
+L 0x9172 su_columna
+C 0x9172 un caracter
+C 0x917F el dibujo del sprite 24
+L 0x9184 su_color
+C 0x9184 un caracter
+L 0x918E postura_1
+C 0x918E el dibujo del sprite 24
+L 0x9197 postura_2
+C 0x9197 el dibujo del sprite 24
+L 0x91A0 espera_mirando
+L 0x91A2 otra_espera_mirando
+C 0x91A2 lo que dura una vuelta
+L 0x91AB marco_de_la_portada
+C 0x91AB el dibujo del sprite 0
+C 0x91AE 32 bytes
+C 0x91B6 el dibujo del sprite 23
+C 0x91BE el dibujo del sprite 0
+C 0x91C4 el dibujo del sprite 0
+L 0x91CD columna_del_marco
+C 0x91CF un caracter
+C 0x91D2 un renglon de la pantalla
+L 0x91D9 pinta_el_rotulo Caracteres seguidos, del 4Eh en adelante
+C 0x91D9 el dibujo del sprite 3
+L 0x91E0 rotulo_1
+C 0x91E0 un caracter
+C 0x91E7 el dibujo del sprite 4
+L 0x91EC rotulo_2
+C 0x91EC un caracter
+C 0x91F3 el dibujo del sprite 5
+L 0x91F8 rotulo_3
+C 0x91F8 un caracter
+C 0x91FF el dibujo del sprite 6
+L 0x9204 rotulo_4
+C 0x9204 un caracter
+C 0x920B el dibujo del sprite 7
+L 0x9210 rotulo_5
+C 0x9210 un caracter
+C 0x9217 el dibujo del sprite 8
+L 0x921C rotulo_6
+C 0x921C un caracter
+C 0x9223 el dibujo del sprite 9
+L 0x9228 rotulo_7
+C 0x9228 un caracter
+C 0x922F el dibujo del sprite 10
+L 0x9234 rotulo_8
+C 0x9234 un caracter
+C 0x923B el dibujo del sprite 11
+L 0x9240 rotulo_9
+C 0x9240 un caracter
+B 0x9248 ===== QUE SUENA =====
+L 0x9248 musica_del_juego Dos voces
+C 0x9248 Cuelga la interrupcion y lo calla todo
+C 0x924B musica del juego B
+C 0x924E musica del juego C
+C 0x9251 la musica: voz B
+C 0x9255 la musica: voz C
+C 0x9259 la musica: voz B
+C 0x925C la musica: voz C
+C 0x925F las voces B y C
+C 0x9261 HL, DE y BC, las voces; A, cuales, un bit cada una
+L 0x9265 calla_todo
+C 0x9265 Cuelga la interrupcion y lo calla todo
+C 0x9268 las tres voces
+C 0x926A A, que voces
+L 0x926D musica_de_la_portada
+C 0x926D Cuelga la interrupcion y lo calla todo
+C 0x9270 musica de la portada A
+C 0x9273 musica de la portada B
+C 0x9276 musica de la portada C
+C 0x9279 la musica: voz A
+C 0x927C la musica: voz B
+C 0x9280 la musica: voz C
+C 0x9284 la musica: voz A
+C 0x9287 la musica: voz B
+C 0x928A la musica: voz C
+C 0x928D las tres voces
+C 0x928F HL, DE y BC, las voces; A, cuales, un bit cada una
+L 0x9293 musica_de_la_planta
+C 0x9293 Cuelga la interrupcion y lo calla todo
+C 0x9296 musica de planta nueva
+C 0x929F la musica: voz A
+C 0x92A2 la musica: voz B
+C 0x92A6 la musica: voz C
+C 0x92AA la musica: voz A
+C 0x92AD la musica: voz B
+C 0x92B0 la musica: voz C
+C 0x92B3 las tres voces
+C 0x92B5 HL, DE y BC, las voces; A, cuales, un bit cada una
+L 0x92B9 suena_la_llave
+C 0x92B9 ruido de la llave
+C 0x92BC la musica: voz A
+C 0x92BF la musica: voz A
+C 0x92C2 la voz A
+C 0x92C4 HL, DE y BC, las voces; A, cuales, un bit cada una
+L 0x92C8 suena_cogido
+C 0x92C8 musica de caer en manos de un guardia
+C 0x92CB la musica: voz A
+C 0x92CE la musica: voz A
+C 0x92D1 la voz A
+C 0x92D3 HL, DE y BC, las voces; A, cuales, un bit cada una
+L 0x92D7 suena_la_puerta
+C 0x92DA ruido de la puerta
+C 0x92DD la musica: voz A
+C 0x92E0 la musica: voz A
+C 0x92E3 la voz A
+C 0x92E5 HL, DE y BC, las voces; A, cuales, un bit cada una
+B 0x9383 ===== EL ROMBO =====
+L 0x9383 ensena_la_planta En espiral desde la puerta: se ve entera un momento
+C 0x9385 hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+C 0x9388 el centro del plano
+L 0x938B otra_vuelta_de_espiral
+C 0x938B hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+L 0x938F hacia_la_derecha
+C 0x938F el centro del plano
+C 0x9390 del plano, en E100, a la pantalla
+C 0x9394 un caracter
+C 0x939D hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+L 0x93A2 hacia_abajo
+C 0x93A3 del plano, en E100, a la pantalla
+C 0x93A7 un caracter
+C 0x93B0 hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+L 0x93B4 hacia_la_izquierda
+C 0x93B5 del plano, en E100, a la pantalla
+C 0x93B9 un caracter
+C 0x93C2 hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+L 0x93C7 hacia_arriba
+C 0x93C8 del plano, en E100, a la pantalla
+C 0x93CC un caracter
+L 0x93D7 espera_de_espiral
+C 0x93D7 lo que dura una vuelta
+C 0x93E0 hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+C 0x93E3 ¿ya esta entera?
+C 0x93E9 hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+L 0x93EF lo_que_falta_a_los_lados
+C 0x93EF la sexta columna del plano
+C 0x93F2 la cortinilla: la columna de la izquierda
+C 0x93F5 la columna 26 del plano
+C 0x93F8 la cortinilla: la de la derecha
+C 0x93FD hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+L 0x9400 dos_columnas_mas
+C 0x9402 la cortinilla: la columna de la izquierda
+L 0x9405 columna_de_la_izquierda
+C 0x9406 del plano, en E100, a la pantalla
+C 0x940A un caracter
+C 0x9415 la cortinilla: la de la derecha
+L 0x9418 columna_de_la_derecha
+C 0x9419 del plano, en E100, a la pantalla
+C 0x941D un caracter
+C 0x9426 hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+C 0x9429 ¿iba hacia arriba?
+C 0x942D hacia donde va este guardia: 1 arriba, 2 derecha, 3 abajo, 4 izquierda; o el tamano del rombo
+C 0x9430 la cortinilla: la columna de la izquierda
+C 0x9434 la cortinilla: la columna de la izquierda
+C 0x9437 la cortinilla: la de la derecha
+C 0x943B la cortinilla: la de la derecha
+B 0x9441 ===== EL MOTOR DE SONIDO =====
+L 0x9441 prepara_el_sonido Cuelga la interrupcion y lo calla todo
+C 0x9447 las voces que suenan, un bit cada una
+C 0x9454 que voces suenan, y cual lleva ruido
+C 0x945B volumen de la voz A
+C 0x9468 el gancho de la interrupcion
+L 0x9476 toca HL, DE y BC, las voces; A, cuales, un bit cada una
+C 0x947D las voces que suenan, un bit cada una
+C 0x9483 lo guarda en los de repuesto
+C 0x9485 las voces que suenan, un bit cada una
+C 0x9489 ¿el ruido?
+C 0x948E ¿justo en una casilla?
+L 0x9493 abre_las_voces
+C 0x949B que voces suenan, y cual lleva ruido
+C 0x94A2 por donde va la voz A
+L 0x94A6 otra_voz
+C 0x94B2 y lo recupera
+C 0x94B3 las voces que suenan, un bit cada una
+L 0x94B8 sin_ruido
+L 0x94BC empieza_una_voz
+L 0x94DE valores_de_principio
+C 0x94E5 la voz: la pila de repeticiones
+C 0x94E8 la voz: la pila de repeticiones
+C 0x94EB la voz: lo que le queda a la nota
+C 0x94EF la voz: lo que sube o baja el tono
+C 0x94F3 la voz: lo que dura
+C 0x94F7 la voz: la forma de la envolvente
+C 0x94FC ¿el ruido?
+C 0x94FF la voz: en cuantas partes
+L 0x9504 calla A, que voces
+C 0x9508 las que no estan apretadas, a cero
+C 0x9509 las voces que suenan, un bit cada una
+C 0x950C las voces que suenan, un bit cada una
+C 0x950D las voces que suenan, un bit cada una
+C 0x950F ¿el ruido?
+L 0x952A calla_el_ruido
+C 0x9532 que voces suenan, y cual lleva ruido
+L 0x9667 que_voces_suenan
+C 0x9667 las voces que suenan, un bit cada una
+L 0x966B interrupcion Las cuatro, una vez por cuadro
+C 0x9672 por donde va la voz A
+C 0x967E por donde va la voz B
+C 0x968A por donde va la voz C
+C 0x9696 por donde va el ruido
+L 0x96A0 una_voz
+C 0x96A0 las voces que suenan, un bit cada una
+C 0x96A5 la voz: lo que le queda a la nota
+C 0x96A9 la voz: lo que le queda a la nota
+L 0x96AC siguiente_orden
+C 0x96AC la voz: por donde va
+C 0x96AF la voz: por donde va
+C 0x96B5 el byte que toca de la musica
+C 0x96B8 una nota, con la duracion de siempre
+C 0x96BD una nota, con la suya
+C 0x96C2 el volumen
+C 0x96C7 la envolvente
+C 0x96CC E0h, silencio
+C 0x96CF E1h, silencio con su duracion
+C 0x96D4 E2h, cuanto dura
+C 0x96D7 E3h, sube o baja el tono
+C 0x96DC E4h, el periodo de la envolvente
+C 0x96DF E5h, un tono suelto
+C 0x96E4 E6h, con su duracion
+C 0x96E7 E7h, el ruido
+C 0x96EC E8h, abre el ruido
+C 0x96EF E9h, lo cierra
+C 0x9701 La musica tiene sus propias subrutinas
+L 0x970F pasa_de_orden
+L 0x9711 apunta_por_donde_va
+C 0x9714 la voz: por donde va
+C 0x9717 la voz: por donde va
+L 0x971D se_acabo_la_voz
+C 0x9724 ¿el ruido?
+L 0x9728 quita_su_bit
+C 0x9728 las que no estan apretadas, a cero
+C 0x9729 las voces que suenan, un bit cada una
+C 0x972C las voces que suenan, un bit cada una
+C 0x972D las voces que suenan, un bit cada una
+L 0x972F quita_el_ruido
+C 0x9737 que voces suenan, y cual lleva ruido
+L 0x973F nota
+C 0x973F la voz: lo que sube o baja el tono
+C 0x9742 A, de 0 a 95; HL, el tono
+L 0x974F dura_lo_de_siempre
+C 0x974F la voz: lo que dura
+L 0x9752 cuanto_dura
+C 0x9752 la voz: en cuantas partes
+L 0x9756 por_las_partes
+L 0x975C apunta_lo_que_dura
+C 0x975C la voz: lo que le queda a la nota
+C 0x975F la voz: la forma de la envolvente
+C 0x9762 forma de la envolvente
+C 0x976C la voz: por donde va
+C 0x976F la voz: por donde va
+L 0x9773 nota_con_duracion
+C 0x9775 la voz: lo que sube o baja el tono
+C 0x9778 A, de 0 a 95; HL, el tono
+L 0x9785 lee_la_duracion
+C 0x9787 el byte que toca de la musica
+L 0x978D silencio
+C 0x978E ¿el ruido?
+L 0x97A0 silencio_con_duracion
+C 0x97A1 ¿el ruido?
+L 0x97B3 volumen
+C 0x97BA la orden siguiente
+L 0x97BD duracion
+C 0x97BF el byte que toca de la musica
+C 0x97C2 la voz: lo que dura
+C 0x97C5 la orden siguiente
+L 0x97C8 transporte
+C 0x97CA el byte que toca de la musica
+C 0x97CD la voz: lo que sube o baja el tono
+C 0x97D0 la orden siguiente
+L 0x97D3 periodo_de_la_envolvente
+C 0x97E6 la orden siguiente
+L 0x97E9 forma_de_la_envolvente
+C 0x97EB la voz: la forma de la envolvente
+C 0x97EF forma de la envolvente
+C 0x97FA la orden siguiente
+L 0x97FD tono_suelto
+L 0x9812 tono_suelto_con_duracion
+L 0x9827 periodo_del_ruido
+C 0x982C periodo del ruido
+C 0x9831 la orden siguiente
+L 0x9834 abre_el_ruido
+C 0x9835 ¿el ruido?
+C 0x9839 las que no estan apretadas, a cero
+C 0x983A los bits altos, abajo
+L 0x983D mascara_de_abrir
+L 0x9844 escribe_la_mezcla
+C 0x9845 que voces suenan, y cual lleva ruido
+C 0x984A la orden siguiente
+L 0x984D mascara_del_ruido
+L 0x9851 cierra_el_ruido
+C 0x9852 ¿el ruido?
+C 0x9856 los bits altos, abajo
+L 0x9859 mascara_de_cerrar
+L 0x9863 mascara_del_ruido_2
+L 0x9867 en_cuantas_partes
+C 0x9869 el byte que toca de la musica
+C 0x986C la voz: en cuantas partes
+C 0x986F la orden siguiente
+L 0x9872 empieza_repeticion
+C 0x9875 el byte que toca de la musica
+L 0x987D apunta_la_repeticion
+C 0x987D la voz: la pila de repeticiones
+C 0x9880 la voz: la pila de repeticiones
+C 0x988E la voz: la pila de repeticiones
+C 0x9891 la voz: la pila de repeticiones
+L 0x9898 acaba_repeticion
+C 0x9898 la voz: la pila de repeticiones
+C 0x989B la voz: la pila de repeticiones
+L 0x98A9 una_vez_mas
+C 0x98A9 quedan menos
+C 0x98AD y vuelve al principio
+L 0x98B5 ya_no_repite
+C 0x98B8 la voz: la pila de repeticiones
+C 0x98BB la voz: la pila de repeticiones
+C 0x98BE la orden siguiente
+L 0x98C1 llama_a_un_trozo La musica tiene sus propias subrutinas
+C 0x98C2 la voz: la pila de repeticiones
+C 0x98C5 la voz: la pila de repeticiones
+C 0x98D2 la voz: la pila de repeticiones
+C 0x98D5 la voz: la pila de repeticiones
+L 0x98E5 vuelve_del_trozo
+C 0x98E6 la voz: la pila de repeticiones
+C 0x98E9 la voz: la pila de repeticiones
+C 0x98F0 la voz: la pila de repeticiones
+C 0x98F3 la voz: la pila de repeticiones
+L 0x98FD nada
+C 0x98FD la orden siguiente
+L 0x9900 tono_de_la_nota A, de 0 a 95; HL, el tono
+L 0x9904 quita_octavas
+L 0x990C mira_la_tabla
+C 0x990C los tonos
+C 0x990F dos bytes cada uno
+L 0x991E por_cada_octava
+C 0x9921 la mitad
+L 0x992A redondea
+L 0x992F fin_del_tono

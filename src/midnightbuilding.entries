@@ -1,0 +1,3 @@
+# Puntos de entrada que el trazado NO puede deducir solo.
+0x8010   # INIT
+0x966B   # la interrupcion: 9441 la cuelga de FD9F
